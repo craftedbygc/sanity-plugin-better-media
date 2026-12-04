@@ -1,18 +1,18 @@
-import {
-  AddIcon,
-  DocumentIcon,
-  EllipsisHorizontalIcon,
-  ImageIcon,
-  ImagesIcon,
-  TagIcon,
-  TrashIcon,
-  EditIcon,
-  UnlinkIcon,
-  WarningOutlineIcon,
-} from '@sanity/icons'
-import {Box, Button, Card, Flex, Label, Menu, MenuButton, MenuItem, Stack, Text} from '@sanity/ui'
+import {AddIcon} from '@sanity/icons/Add'
+import {DocumentIcon} from '@sanity/icons/Document'
+import {EditIcon} from '@sanity/icons/Edit'
+import {EllipsisHorizontalIcon} from '@sanity/icons/EllipsisHorizontal'
+import {ImageIcon} from '@sanity/icons/Image'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {TagIcon} from '@sanity/icons/Tag'
+import {TrashIcon} from '@sanity/icons/Trash'
+import {UnlinkIcon} from '@sanity/icons/Unlink'
+import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
+import {Box, Button, Card, Flex, Label, Stack, Text} from '@sanity/ui'
+import {Menu, MenuButton, MenuItem} from '@sanity/ui/menu'
 import {useState, type ComponentType, type ReactNode} from 'react'
 
+import {useAltTextConfig} from '../lib/altText'
 import type {AssetKind, Counts, Filters, MediaTag, View} from '../types'
 import {ConfirmDialog, NameDialog} from './dialogs'
 
@@ -103,6 +103,7 @@ export function Sidebar({
   const [dialog, setDialog] = useState<
     {type: 'create'} | {type: 'rename' | 'delete'; tag: MediaTag} | null
   >(null)
+  const altTextLevel = useAltTextConfig().level
 
   // Picking a view keeps the category, so "Missing alt in Homepage" is one click away
   const show = (view: View) => onChange({view})
@@ -149,7 +150,7 @@ export function Sidebar({
         )}
 
         <SectionLabel>Needs attention</SectionLabel>
-        {kind !== 'file' && (
+        {kind !== 'file' && altTextLevel && (
           <NavItem
             icon={WarningOutlineIcon}
             label="Missing alt text"

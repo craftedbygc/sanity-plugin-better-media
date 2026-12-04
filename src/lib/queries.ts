@@ -14,6 +14,8 @@ const ASSET_PROJECTION = `{
 	originalFilename,
 	title,
 	altText,
+	"translations": opt.media.altText,
+	"decorative": opt.media.decorative == true,
 	description,
 	mimeType,
 	extension,
@@ -30,7 +32,8 @@ const ORDER: Record<Sort, string> = {
   largest: 'size desc',
 }
 
-const HAS_NO_ALT = '_type == "sanity.imageAsset" && (!defined(altText) || altText == "")'
+const HAS_NO_ALT =
+  '_type == "sanity.imageAsset" && (!defined(altText) || altText == "") && opt.media.decorative != true'
 const IS_UNUSED = 'count(*[references(^._id)]) == 0'
 
 /** The asset types to list: fixed by the field in select mode, otherwise from the view */
@@ -137,6 +140,14 @@ export function buildCountsQuery(kind?: AssetKind) {
 
 /** One asset, for the detail panel after an edit elsewhere */
 export const ASSET_BY_ID = `*[_id == $id][0] ${ASSET_PROJECTION}`
+
+/** Alt text state of image assets, for fields and Publish */
+export const ALT_STATES = `*[_id in $ids]{
+	_id,
+	altText,
+	"translations": opt.media.altText,
+	"decorative": opt.media.decorative == true
+}`
 
 /** Every asset nothing references, for "Delete unused" */
 export const UNUSED_ASSET_IDS = `*[_type in $types && ${IS_UNUSED}]._id`

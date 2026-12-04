@@ -1,23 +1,11 @@
-import {
-  CheckmarkIcon,
-  SearchIcon,
-  SortIcon,
-  ThLargeIcon,
-  ThListIcon,
-  UploadIcon,
-} from '@sanity/icons'
-import {
-  Box,
-  Button,
-  Card,
-  Flex,
-  Inline,
-  Menu,
-  MenuButton,
-  MenuItem,
-  Text,
-  TextInput,
-} from '@sanity/ui'
+import {CheckmarkIcon} from '@sanity/icons/Checkmark'
+import {SearchIcon} from '@sanity/icons/Search'
+import {SortIcon} from '@sanity/icons/Sort'
+import {ThLargeIcon} from '@sanity/icons/ThLarge'
+import {ThListIcon} from '@sanity/icons/ThList'
+import {UploadIcon} from '@sanity/icons/Upload'
+import {Box, Button, Card, Flex, Inline, Text, TextInput} from '@sanity/ui'
+import {Menu, MenuButton, MenuItem} from '@sanity/ui/menu'
 import {useRef, type ReactNode} from 'react'
 
 import type {Layout, Sort} from '../types'

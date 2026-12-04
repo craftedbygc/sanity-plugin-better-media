@@ -1,4 +1,5 @@
-import {CloseIcon, FilterIcon} from '@sanity/icons'
+import {CloseIcon} from '@sanity/icons/Close'
+import {FilterIcon} from '@sanity/icons/Filter'
 import {
   Badge,
   Box,
@@ -8,12 +9,12 @@ import {
   Flex,
   Inline,
   Label,
-  Popover,
   Stack,
   Text,
   useClickOutsideEvent,
   useGlobalKeyDown,
 } from '@sanity/ui'
+import {Popover} from '@sanity/ui/popover'
 import {useState, type ReactNode} from 'react'
 
 import {

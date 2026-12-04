@@ -16,6 +16,11 @@ export function tagIdsOf(document: Record<string, unknown>): string[] {
   )
 }
 
+function isDecorative(document: Record<string, unknown>): boolean {
+  const media = isRecord(document.opt) ? document.opt.media : undefined
+  return isRecord(media) && media.decorative === true
+}
+
 /** An image asset document's width and height, if it has them */
 function dimensionsOf(
   document: Record<string, unknown>,
@@ -58,6 +63,7 @@ export function toMediaAsset(document: SanityDocument, tagIds?: string[]): Media
     originalFilename: stringOf(document.originalFilename),
     title: stringOf(document.title),
     altText: stringOf(document.altText),
+    decorative: isDecorative(document),
     description: stringOf(document.description),
     mimeType: stringOf(document.mimeType),
     extension: stringOf(document.extension),
@@ -84,24 +90,38 @@ export function assetKind(file: File): AssetKind {
 
 // Fields
 
-export interface AssetFields {
-  title: string
-  altText: string
-  description: string
-}
-
-/** Saves the editable fields. An empty field is removed rather than stored as "" */
-export async function updateAssetFields(client: SanityClient, id: string, fields: AssetFields) {
+/** Saves text fields by patch path. An empty field is removed rather than stored as "" */
+export async function updateAssetFields(
+  client: SanityClient,
+  id: string,
+  fields: Record<string, string>,
+) {
   const set: Record<string, string> = {}
   const unset: string[] = []
 
-  for (const [name, value] of Object.entries(fields)) {
+  for (const [path, value] of Object.entries(fields)) {
     const text = value.trim()
-    if (text) set[name] = text
-    else unset.push(name)
+    if (text) set[path] = text
+    else unset.push(path)
   }
 
-  await client.patch(id).set(set).unset(unset).commit()
+  const patch = client.patch(id)
+  if (Object.keys(set).some((path) => path.startsWith('opt.media.altText.'))) {
+    patch.setIfMissing({opt: {}}).setIfMissing({'opt.media': {}})
+    patch.setIfMissing({'opt.media.altText': {}})
+  }
+  await patch.set(set).unset(unset).commit()
+}
+
+export async function setAssetDecorative(client: SanityClient, id: string, decorative: boolean) {
+  const patch = decorative
+    ? client
+        .patch(id)
+        .setIfMissing({opt: {}})
+        .setIfMissing({'opt.media': {}})
+        .set({'opt.media.decorative': true})
+    : client.patch(id).unset(['opt.media.decorative'])
+  await patch.commit()
 }
 
 // Categories
@@ -276,7 +296,7 @@ export async function replaceAsset(
   if (asset._id === oldAsset._id) throw new Error('That’s the same file as the current one')
 
   const old = await client.fetch<Record<string, unknown> | null>(
-    '*[_id == $id][0]{title, altText, description, "tags": opt.media.tags}',
+    '*[_id == $id][0]{title, altText, description, "media": opt.media}',
     {id: oldAsset._id},
   )
 
@@ -284,7 +304,7 @@ export async function replaceAsset(
   for (const field of ['title', 'altText', 'description'] as const) {
     if (old?.[field]) copy[field] = old[field]
   }
-  if (Array.isArray(old?.tags) && old.tags.length) copy.opt = {media: {tags: old.tags}}
+  if (isRecord(old?.media)) copy.opt = {media: old.media}
   if (Object.keys(copy).length) await client.patch(asset._id).set(copy).commit()
 
   const raw = client.withConfig({perspective: 'raw'})

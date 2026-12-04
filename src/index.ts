@@ -1,10 +1,17 @@
-import {ImagesIcon} from '@sanity/icons'
-import {defineLocaleResourceBundle, definePlugin, type AssetSource, type Tool} from 'sanity'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {definePlugin, type AssetSource, type Tool} from 'sanity'
+import {defineLocaleResourceBundle} from 'sanity/i18n'
 
+import {AltTextInput} from './components/AltTextInput'
+import {createAltTextLayout} from './components/AltTextLayout'
+import {SINGLE_LANGUAGE, type AltTextConfig, type AltTextLanguage} from './lib/altText'
+import {withAltTextGate} from './lib/altTextPublishGate'
 import {MediaAssetSource} from './MediaAssetSource'
 import {MediaTool} from './MediaTool'
 import {mediaTag} from './schema/mediaTag'
-import {TAG_TYPE} from './types'
+import {TAG_TYPE, type AltTextLevel} from './types'
+
+export type {AltTextLanguage, AltTextLevel}
 
 /**
  * Options for {@link betterMedia}.
@@ -22,6 +29,19 @@ export interface BetterMediaOptions {
    * Default: `{title: 'Media'}`, on both image and file fields
    */
   assetSource?: false | {title?: string; images?: boolean; files?: boolean}
+  /** Missing alt text checks. `false` turns them off. Default: `'warning'` */
+  altText?:
+    | false
+    | AltTextLevel
+    | {
+        level?: AltTextLevel
+        /** Alt text row under image fields. Default: `true` */
+        input?: boolean
+        /** One alt text per language. The first one is required */
+        languages?: AltTextLanguage[]
+        /** Document field with its language, for one document per language */
+        languageField?: string
+      }
 }
 
 // The picker's name in field menus. Sanity looks asset source names up in its `studio` namespace, so the plugin adds
@@ -76,9 +96,18 @@ export const betterMedia = definePlugin<BetterMediaOptions | void>((options) => 
   const sourceTitle = (sourceOptions && sourceOptions.title) || 'Media'
   const onImages = sourceOptions !== false && sourceOptions.images !== false
   const onFiles = sourceOptions !== false && sourceOptions.files !== false
+  const altTextOption = options?.altText ?? 'warning'
+  const altTextObject = typeof altTextOption === 'object' ? altTextOption : {}
+  const altText: AltTextConfig = {
+    level: typeof altTextOption === 'object' ? (altTextOption.level ?? 'warning') : altTextOption,
+    languages: altTextObject.languages?.length ? altTextObject.languages : SINGLE_LANGUAGE,
+    languageField: altTextObject.languageField,
+  }
 
   return {
     name: 'sanity-plugin-better-media',
+
+    studio: {components: {layout: createAltTextLayout(altText)}},
 
     tools: (prev) => (tool ? [...prev, tool] : prev),
 
@@ -87,6 +116,8 @@ export const betterMedia = definePlugin<BetterMediaOptions | void>((options) => 
     form: {
       image: {assetSources: (prev) => (onImages ? [...prev, betterMediaAssetSource] : prev)},
       file: {assetSources: (prev) => (onFiles ? [...prev, betterMediaAssetSource] : prev)},
+      components:
+        altText.level && altTextObject.input !== false ? {input: AltTextInput} : undefined,
     },
 
     i18n: {
@@ -99,9 +130,17 @@ export const betterMedia = definePlugin<BetterMediaOptions | void>((options) => 
       ],
     },
 
-    // Categories are made in the Media tool, not from "Create new"
     document: {
+      // Categories are made in the Media tool, not from "Create new"
       newDocumentOptions: (prev) => prev.filter((template) => template.templateId !== TAG_TYPE),
+      actions: (prev) =>
+        altText.level === 'error'
+          ? prev.map((action) =>
+              action.action === 'publish' || action.action === 'schedule'
+                ? withAltTextGate(action)
+                : action,
+            )
+          : prev,
     },
   }
 })
