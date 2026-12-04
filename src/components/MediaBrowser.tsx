@@ -16,7 +16,7 @@ import type {SanityDocument} from 'sanity'
 import {styled} from 'styled-components'
 
 import {createTag, deleteAssets, deleteTag, renameTag, toMediaAsset} from '../lib/assets'
-import {errorMessage} from '../lib/format'
+import {errorMessage, isAltMissing} from '../lib/format'
 import {UNUSED_ASSET_IDS, assetTypes} from '../lib/queries'
 import {useMediaClient, useMediaLibrary} from '../lib/useMediaLibrary'
 import {
@@ -89,7 +89,7 @@ function fitsList(asset: MediaAsset, filters: Filters, kind?: AssetKind) {
   if (kind && (kind === 'image') !== image) return false
   if ((filters.view === 'images' || filters.view === 'missingAlt') && !image) return false
   if (filters.view === 'files' && image) return false
-  if (filters.view === 'missingAlt' && asset.altText) return false
+  if (filters.view === 'missingAlt' && !isAltMissing(asset)) return false
   if (filters.mimeTypes.length && !filters.mimeTypes.includes(asset.mimeType ?? '')) return false
   if (filters.untagged && asset.tagIds.length) return false
   if (filters.tagIds.length) {

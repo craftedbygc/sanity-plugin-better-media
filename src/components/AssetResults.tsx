@@ -2,7 +2,8 @@ import {Badge, Box, Card, Checkbox, Flex, Stack, Text} from '@sanity/ui'
 import type {KeyboardEvent, MouseEvent} from 'react'
 import {styled} from 'styled-components'
 
-import {assetName, formatBytes, formatDate, formatKind, hasNoAlt} from '../lib/format'
+import {useHasNoAlt} from '../lib/altText'
+import {assetName, formatBytes, formatDate, formatKind} from '../lib/format'
 import type {Layout, MediaAsset} from '../types'
 import {AssetThumb} from './AssetThumb'
 
@@ -104,6 +105,7 @@ export function AssetResults(props: ResultsProps) {
 }
 
 function AssetGrid({assets, selectedIds, selectable, activeId, onOpen, onToggle}: ResultsProps) {
+  const hasNoAlt = useHasNoAlt()
   const selecting = selectable && selectedIds.size > 0
 
   return (
@@ -164,6 +166,7 @@ function AssetGrid({assets, selectedIds, selectable, activeId, onOpen, onToggle}
 }
 
 function AssetList({assets, selectedIds, selectable, activeId, onOpen, onToggle}: ResultsProps) {
+  const hasNoAlt = useHasNoAlt()
   return (
     <Card border radius={3} overflow="hidden">
       <Stack>

@@ -11,26 +11,34 @@ import {Tooltip} from '@sanity/ui/tooltip'
 import {useState, type ReactNode} from 'react'
 import {styled} from 'styled-components'
 
-import {deleteAssets, setAssetTags, updateAssetFields, type AssetFields} from '../lib/assets'
+import {
+  altTextIn,
+  altTextPath,
+  isAltMissingIn,
+  useAltTextConfig,
+  type AltTextLanguage,
+} from '../lib/altText'
+import {deleteAssets, setAssetDecorative, setAssetTags, updateAssetFields} from '../lib/assets'
 import {assetName, errorMessage, formatBytes, formatDate, formatKind, isImage} from '../lib/format'
 import {useMediaClient} from '../lib/useMediaLibrary'
 import type {MediaAsset, MediaTag} from '../types'
+import {AltTextHeader, AltTextInputs} from './AltTextControls'
 import {AssetThumb} from './AssetThumb'
 import {CategoryPicker} from './CategoryPicker'
 import {ConfirmDialog} from './dialogs'
 import {ReplaceDialog} from './ReplaceDialog'
 import {UsedIn, useUsingDocuments} from './UsedIn'
 
-const FIELD_NAMES = [
-  'title',
-  'altText',
-  'description',
-] as const satisfies readonly (keyof AssetFields)[]
-
-const fieldsOf = (asset: MediaAsset): AssetFields => ({
+/** Editable text by patch path */
+const fieldsOf = (asset: MediaAsset, languages: AltTextLanguage[]): Record<string, string> => ({
   title: asset.title ?? '',
-  altText: asset.altText ?? '',
   description: asset.description ?? '',
+  ...Object.fromEntries(
+    languages.map((language) => [
+      altTextPath(languages, language.id),
+      altTextIn(languages, language.id, asset),
+    ]),
+  ),
 })
 
 function Field({label, hint, children}: {label: string; hint?: string; children: ReactNode}) {
@@ -95,16 +103,21 @@ export function AssetDetail(props: {
   const client = useMediaClient()
   const toast = useToast()
   const usingDocuments = useUsingDocuments(asset._id)
-  const [fields, setFields] = useState(() => fieldsOf(asset))
+  const {languages} = useAltTextConfig()
+  const [fields, setFields] = useState(() => fieldsOf(asset, languages))
   const [isSaving, setIsSaving] = useState(false)
   const [dialog, setDialog] = useState<'delete' | 'replace' | null>(null)
 
-  const saved = fieldsOf(asset)
-  const isDirty = FIELD_NAMES.some((key) => fields[key].trim() !== saved[key])
+  const saved = fieldsOf(asset, languages)
+  const changed = Object.fromEntries(
+    Object.entries(fields).filter(([path, text]) => text.trim() !== saved[path]),
+  )
+  const isDirty = Object.keys(changed).length > 0
 
   // Categories change on screen straight away; the listener's refetch then confirms them
   const [tagIds, setTagIds] = useState(asset.tagIds)
   const [createdTags, setCreatedTags] = useState<MediaTag[]>([])
+  const [decorative, setDecorative] = useState(asset.decorative)
 
   // Changed elsewhere (another editor, the alt row under a field): show the new values, keeping unsaved edits.
   // Done while rendering, React's pattern for adjusting state to a prop. A new asset remounts this panel (it's keyed)
@@ -112,13 +125,14 @@ export function AssetDetail(props: {
   if (asset._updatedAt !== syncedAt) {
     setSyncedAt(asset._updatedAt)
     setTagIds(asset.tagIds)
-    if (!isDirty) setFields(fieldsOf(asset))
+    setDecorative(asset.decorative)
+    if (!isDirty) setFields(saved)
   }
 
   const save = async () => {
     setIsSaving(true)
     try {
-      await updateAssetFields(client, asset._id, fields)
+      await updateAssetFields(client, asset._id, changed)
       toast.push({status: 'success', title: 'Saved'})
     } catch (error) {
       toast.push({status: 'error', title: 'Couldn’t save', description: errorMessage(error)})
@@ -151,6 +165,16 @@ export function AssetDetail(props: {
         title: 'Couldn’t update categories',
         description: errorMessage(error),
       })
+    }
+  }
+
+  const toggleDecorative = async (next: boolean) => {
+    setDecorative(next)
+    try {
+      await setAssetDecorative(client, asset._id, next)
+    } catch (error) {
+      setDecorative(!next)
+      toast.push({status: 'error', title: 'Couldn’t save', description: errorMessage(error)})
     }
   }
 
@@ -247,18 +271,31 @@ export function AssetDetail(props: {
             </Field>
 
             {image && (
-              <Field
-                label="Alt text"
-                hint="Read by screen readers and search engines. Empty means decorative."
-              >
-                <TextArea
-                  fontSize={1}
-                  rows={2}
-                  value={fields.altText}
-                  placeholder="Describe what the image shows"
-                  onChange={(event) => setFields({...fields, altText: event.currentTarget.value})}
+              <Stack gap={3}>
+                <AltTextHeader
+                  isMissing={isAltMissingIn(languages, languages[0].id, {...asset, decorative})}
+                  decorative={decorative}
+                  onDecorativeChange={toggleDecorative}
                 />
-              </Field>
+                {!decorative && (
+                  <AltTextInputs
+                    languages={languages}
+                    inputProps={(language) => {
+                      const path = altTextPath(languages, language.id)
+                      return {
+                        value: fields[path],
+                        onChange: (event) =>
+                          setFields({...fields, [path]: event.currentTarget.value}),
+                      }
+                    }}
+                  />
+                )}
+                <Text size={1} muted>
+                  {decorative
+                    ? 'Hidden from screen readers and search engines.'
+                    : 'Read by screen readers and search engines.'}
+                </Text>
+              </Stack>
             )}
 
             <Field label="Description" hint="Notes for editors. Not shown on the site.">

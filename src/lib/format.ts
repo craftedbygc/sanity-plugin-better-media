@@ -5,7 +5,11 @@ export const isImage = (asset: MediaAsset) => asset._type === IMAGE_ASSET
 /** The name editors know an asset by: its title, else the uploaded file name */
 export const assetName = (asset: MediaAsset) => asset.title || asset.originalFilename || asset._id
 
-export const hasNoAlt = (asset: MediaAsset) => isImage(asset) && !asset.altText
+export const hasNoAlt = (asset: MediaAsset) => isImage(asset) && isAltMissing(asset)
+
+/** No alt text, and not marked as decorative */
+export const isAltMissing = (asset: {altText?: string; decorative: boolean}) =>
+  !asset.decorative && !asset.altText?.trim()
 
 /** A resized copy from the image CDN, so the grid never loads originals */
 export function thumbnailUrl(asset: MediaAsset, size: number) {

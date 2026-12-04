@@ -16,6 +16,7 @@ It reads and writes the same data as [sanity-plugin-media](https://github.com/sa
 - **Search** file names, titles, alt text and descriptions.
 - **Filter** by type (JPG, PNG, PDF…), categories (several, matching any or all, or "No category"), orientation, file size and upload date. Active filters show as removable chips.
 - **Needs attention** views: images missing alt text, and assets no document uses (drafts and release versions count as uses).
+- **Alt text on image fields**: under every image field, including images in Portable Text, the asset's alt text shows. Editors can write it there, or mark the image as decorative. A missing alt text shows as a warning, or as an error that blocks Publish.
 - **Upload** with the button or by dropping files anywhere on the library. With one category showing, uploads go into it.
 - **Asset panel**: a large preview, copy URL, download, title, alt text, description, categories, file details and **Used in**, the documents that use the asset, each linking to it.
 - **Replace file** everywhere it's used: the new file takes over the title, alt text, description and categories, and every published document, draft and release version that used the old one is moved onto it in one transaction.
@@ -35,9 +36,9 @@ Requires Sanity Studio v6.27 or v7, and React 19.
 ## Usage
 
 ```ts
+import {betterMedia} from '@unseenco/sanity-plugin-better-media'
 // sanity.config.ts
 import {defineConfig} from 'sanity'
-import {betterMedia} from '@unseenco/sanity-plugin-better-media'
 
 export default defineConfig({
   // ...
@@ -55,8 +56,43 @@ betterMedia({
   tool: {name: 'media', title: 'Media'},
   // The picker on image and file fields, or false to leave it out
   assetSource: {title: 'Media', images: true, files: true},
+  // Missing alt text: 'warning', 'error' (also blocks Publish), or false to turn the checks off
+  altText: 'warning',
 })
 ```
+
+With `altText: 'error'`, Publish and Schedule stay disabled while an image in the document has no alt text and is not decorative. Publishing a whole release from the Releases tool is not blocked.
+
+With `altText: false`, the alt row under image fields, the "Missing alt text" view and the "No alt" badges are hidden. Use it when your schema stores alt text itself.
+
+### Alt text and localization
+
+For alt text in several languages, give the languages. The first one is required and is stored in the asset's own `altText`. The others are stored in `opt.media.altText.<id>`.
+
+```ts
+betterMedia({
+  altText: {
+    level: 'error',
+    languages: [
+      {id: 'en', title: 'English'},
+      {id: 'fr', title: 'French'},
+    ],
+    // Only with one document per language: the field that holds its language
+    languageField: 'language',
+  },
+})
+```
+
+- **Field-level localization** (all languages in one document): under an image field, editors see one input per language.
+- **Document-level localization** (one document per language): set `languageField`. Under an image field, editors see only the input for the document's language, and that language is required to publish.
+
+Fetch the alt text in the current language, with the first language as the fallback:
+
+```groq
+"alt": coalesce(asset->opt.media.altText[$lang], asset->altText)
+```
+
+Set `altText: false` if your schema stores alt text itself.
 
 ### Choosing asset sources yourself
 
@@ -77,6 +113,8 @@ form: {
 | --------------------------------- | --------------------------------------------------- | ----------------------------------------- |
 | `title`, `altText`, `description` | The asset (`sanity.imageAsset`, `sanity.fileAsset`) | Sanity's own asset fields                 |
 | `opt.media.tags`                  | The asset                                           | Weak references to the asset's categories |
+| `opt.media.altText.<id>`          | The asset                                           | Alt text in the other languages           |
+| `opt.media.decorative`            | The asset                                           | `true` if the image needs no alt text     |
 | `name.current`                    | `media.tag` documents                               | A category's name                         |
 
 Alt text lives on the asset, so it's shared by every use of an image. Fetch it with the image:
@@ -85,10 +123,13 @@ Alt text lives on the asset, so it's shared by every use of an image. Fetch it w
 *[_type == "post"]{
   image{
     ...,
-    "altText": asset->altText
+    "altText": asset->altText,
+    "decorative": asset->opt.media.decorative == true
   }
 }
 ```
+
+Render a decorative image with `alt=""`.
 
 ## Switching from sanity-plugin-media
 
