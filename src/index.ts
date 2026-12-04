@@ -35,6 +35,8 @@ export interface BetterMediaOptions {
     | AltTextLevel
     | {
         level?: AltTextLevel
+        /** Alt text row under image fields. Default: `true` */
+        input?: boolean
         /** One alt text per language. The first one is required */
         languages?: AltTextLanguage[]
         /** Document field with its language, for one document per language */
@@ -114,7 +116,8 @@ export const betterMedia = definePlugin<BetterMediaOptions | void>((options) => 
     form: {
       image: {assetSources: (prev) => (onImages ? [...prev, betterMediaAssetSource] : prev)},
       file: {assetSources: (prev) => (onFiles ? [...prev, betterMediaAssetSource] : prev)},
-      components: altText.level ? {input: AltTextInput} : undefined,
+      components:
+        altText.level && altTextObject.input !== false ? {input: AltTextInput} : undefined,
     },
 
     i18n: {

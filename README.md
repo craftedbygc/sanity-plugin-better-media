@@ -65,6 +65,8 @@ With `altText: 'error'`, Publish and Schedule stay disabled while an image in th
 
 With `altText: false`, the alt row under image fields, the "Missing alt text" view and the "No alt" badges are hidden. Use it when your schema stores alt text itself.
 
+With `altText: {input: false}`, only the alt row under image fields is hidden, for Studios with their own alt text input. The checks stay.
+
 ### Alt text and localization
 
 For alt text in several languages, give the languages. The first one is required and is stored in the asset's own `altText`. The others are stored in `opt.media.altText.<id>`.
