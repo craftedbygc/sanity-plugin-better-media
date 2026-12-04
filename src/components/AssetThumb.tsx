@@ -1,4 +1,4 @@
-import {DocumentIcon} from '@sanity/icons'
+import {DocumentIcon} from '@sanity/icons/Document'
 import {Card, Flex, Stack, Text} from '@sanity/ui'
 
 import {formatKind, isImage, thumbnailUrl} from '../lib/format'

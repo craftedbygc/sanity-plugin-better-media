@@ -1,5 +1,7 @@
-import {CheckmarkIcon, WarningOutlineIcon} from '@sanity/icons'
-import {Box, Card, Flex, Stack, Text, useToast} from '@sanity/ui'
+import {CheckmarkIcon} from '@sanity/icons/Checkmark'
+import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
+import {Box, Card, Flex, Stack, Text} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {useCallback, useEffect, useState} from 'react'
 import type {SanityDocument} from 'sanity'
 

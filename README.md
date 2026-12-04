@@ -30,7 +30,7 @@ It reads and writes the same data as [sanity-plugin-media](https://github.com/sa
 npm install @unseenco/sanity-plugin-better-media
 ```
 
-Requires Sanity Studio v5 and React 19.
+Requires Sanity Studio v6.27 or v7, and React 19.
 
 ## Usage
 

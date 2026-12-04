@@ -1,5 +1,6 @@
-import {UploadIcon} from '@sanity/icons'
-import {Box, Button, Card, Checkbox, Dialog, Flex, Stack, Text, useToast} from '@sanity/ui'
+import {UploadIcon} from '@sanity/icons/Upload'
+import {Box, Button, Card, Checkbox, Dialog, Flex, Stack, Text} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {useId, useRef, useState} from 'react'
 
 import {assetKind, replaceAsset} from '../lib/assets'

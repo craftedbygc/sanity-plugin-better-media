@@ -1,5 +1,6 @@
-import {ImagesIcon} from '@sanity/icons'
-import {defineLocaleResourceBundle, definePlugin, type AssetSource, type Tool} from 'sanity'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {definePlugin, type AssetSource, type Tool} from 'sanity'
+import {defineLocaleResourceBundle} from 'sanity/i18n'
 
 import {MediaAssetSource} from './MediaAssetSource'
 import {MediaTool} from './MediaTool'

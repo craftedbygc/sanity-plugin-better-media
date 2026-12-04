@@ -1,5 +1,7 @@
-import {ImagesIcon, UploadIcon} from '@sanity/icons'
-import {Box, Button, Card, Flex, Spinner, Stack, Text, useToast} from '@sanity/ui'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {UploadIcon} from '@sanity/icons/Upload'
+import {Box, Button, Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {
   useCallback,
   useEffect,

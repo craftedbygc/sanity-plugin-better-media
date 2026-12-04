@@ -1,25 +1,13 @@
-import {
-  CloseIcon,
-  CopyIcon,
-  DownloadIcon,
-  LaunchIcon,
-  SyncIcon,
-  TagIcon,
-  TrashIcon,
-} from '@sanity/icons'
-import {
-  Box,
-  Button,
-  Card,
-  Flex,
-  Label,
-  Stack,
-  Text,
-  TextArea,
-  TextInput,
-  Tooltip,
-  useToast,
-} from '@sanity/ui'
+import {CloseIcon} from '@sanity/icons/Close'
+import {CopyIcon} from '@sanity/icons/Copy'
+import {DownloadIcon} from '@sanity/icons/Download'
+import {LaunchIcon} from '@sanity/icons/Launch'
+import {SyncIcon} from '@sanity/icons/Sync'
+import {TagIcon} from '@sanity/icons/Tag'
+import {TrashIcon} from '@sanity/icons/Trash'
+import {Box, Button, Card, Flex, Label, Stack, Text, TextArea, TextInput} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
+import {Tooltip} from '@sanity/ui/tooltip'
 import {useState, type ReactNode} from 'react'
 import {styled} from 'styled-components'
 

@@ -1,16 +1,15 @@
-import {
-  AddIcon,
-  DocumentIcon,
-  EllipsisHorizontalIcon,
-  ImageIcon,
-  ImagesIcon,
-  TagIcon,
-  TrashIcon,
-  EditIcon,
-  UnlinkIcon,
-  WarningOutlineIcon,
-} from '@sanity/icons'
-import {Box, Button, Card, Flex, Label, Menu, MenuButton, MenuItem, Stack, Text} from '@sanity/ui'
+import {AddIcon} from '@sanity/icons/Add'
+import {DocumentIcon} from '@sanity/icons/Document'
+import {EditIcon} from '@sanity/icons/Edit'
+import {EllipsisHorizontalIcon} from '@sanity/icons/EllipsisHorizontal'
+import {ImageIcon} from '@sanity/icons/Image'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {TagIcon} from '@sanity/icons/Tag'
+import {TrashIcon} from '@sanity/icons/Trash'
+import {UnlinkIcon} from '@sanity/icons/Unlink'
+import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
+import {Box, Button, Card, Flex, Label, Stack, Text} from '@sanity/ui'
+import {Menu, MenuButton, MenuItem} from '@sanity/ui/menu'
 import {useState, type ComponentType, type ReactNode} from 'react'
 
 import type {AssetKind, Counts, Filters, MediaTag, View} from '../types'

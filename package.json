@@ -27,11 +27,11 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "access": "public",
     "exports": {
       ".": "./dist/index.js",
       "./package.json": "./package.json"
-    }
+    },
+    "access": "public"
   },
   "scripts": {
     "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
@@ -42,8 +42,8 @@
     "watch": "pkg-utils watch --strict"
   },
   "dependencies": {
-    "@sanity/icons": "^3.8.0",
-    "@sanity/ui": "^3.5.5"
+    "@sanity/icons": "^5.4.0",
+    "@sanity/ui": "^4.4.14"
   },
   "devDependencies": {
     "@sanity/pkg-utils": "^13.0.18",
@@ -54,14 +54,14 @@
     "oxlint-tsgolint": "^7.0.2007",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "sanity": "^5.31.2",
-    "styled-components": "^6.1.19",
+    "sanity": "^6.27.0",
+    "styled-components": "^6.7.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "react": "^19",
     "react-dom": "^19",
-    "sanity": "^5",
+    "sanity": "^6.27.0 || ^7.0.0-0",
     "styled-components": "^6"
   },
   "browserslist": "extends @sanity/browserslist-config",
