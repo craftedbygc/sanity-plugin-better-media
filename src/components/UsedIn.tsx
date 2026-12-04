@@ -1,7 +1,12 @@
 import {Badge, Box, Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
 import {useEffect, useState} from 'react'
-import {useSchema} from 'sanity'
-import {Preview} from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy'
+import {
+  DefaultPreview,
+  useDocumentPreviewStore,
+  useSchema,
+  type PreviewValue,
+  type SchemaType,
+} from 'sanity'
 import {useIntentLink} from 'sanity/router'
 
 import {REFERENCING_DOCUMENTS} from '../lib/queries'
@@ -73,6 +78,30 @@ export function useUsingDocuments(assetId: string) {
   return result?.assetId === assetId ? result.documents : null
 }
 
+/** A document's title and subtitle from its schema, kept live */
+function DocumentPreview({id, schemaType}: {id: string; schemaType: SchemaType}) {
+  const previewStore = useDocumentPreviewStore()
+  const [preview, setPreview] = useState<PreviewValue | null>()
+
+  useEffect(() => {
+    const subscription = previewStore
+      .observeForPreview({_id: id, _type: schemaType.name}, schemaType)
+      .subscribe(({snapshot}) => setPreview(snapshot))
+    return () => subscription.unsubscribe()
+  }, [previewStore, id, schemaType])
+
+  const Icon = schemaType.icon
+
+  return (
+    <DefaultPreview
+      isPlaceholder={preview === undefined}
+      title={preview?.title}
+      subtitle={preview?.subtitle}
+      media={Icon && <Icon />}
+    />
+  )
+}
+
 function UsingRow({doc}: {doc: UsingDocument}) {
   const schema = useSchema()
   const schemaType = schema.get(doc.type)
@@ -99,11 +128,7 @@ function UsingRow({doc}: {doc: UsingDocument}) {
     <Card as="a" href={href} onClick={onClick} radius={2} padding={1}>
       <Flex align="center" gap={2}>
         <Box flex={1} style={{minWidth: 0}}>
-          <Preview
-            schemaType={schemaType}
-            value={{_id: doc.previewId, _type: doc.type}}
-            layout="default"
-          />
+          <DocumentPreview id={doc.previewId} schemaType={schemaType} />
         </Box>
         {!doc.states.includes('published') && (
           <Badge fontSize={0} tone={doc.states.includes('draft') ? 'caution' : 'primary'}>
