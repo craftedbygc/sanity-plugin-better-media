@@ -1,4 +1,4 @@
-import type {SanityClient, SanityDocument} from 'sanity'
+import type {AssetFromSource, SanityClient, SanityDocument} from 'sanity'
 
 import {FILE_ASSET, IMAGE_ASSET, TAG_TYPE, type AssetKind, type MediaAsset} from '../types'
 import {REFERENCING_DOCUMENTS} from './queries'
@@ -205,16 +205,73 @@ export function uploadFile(
   client: SanityClient,
   file: File,
   onProgress?: (percent: number) => void,
+  details?: UploadDetails,
 ): Promise<SanityDocument> {
   return new Promise((resolve, reject) => {
-    client.observable.assets.upload(assetKind(file), file, {filename: file.name}).subscribe({
-      next: (event) => {
-        if (event.type === 'progress') onProgress?.(event.percent)
-        if (event.type === 'response') resolve(event.body.document)
-      },
-      error: reject,
-    })
+    client.observable.assets
+      .upload(assetKind(file), file, {filename: file.name, ...details})
+      .subscribe({
+        next: (event) => {
+          if (event.type === 'progress') onProgress?.(event.percent)
+          if (event.type === 'response') resolve(event.body.document)
+        },
+        error: reject,
+      })
   })
+}
+
+/** What an asset source knows about a file it hands over: where it came from and its credit */
+export interface UploadDetails {
+  title?: string
+  description?: string
+  creditLine?: string
+  source?: {id: string; name: string; url?: string}
+}
+
+/** A file to upload, with what its source said about it */
+export interface UploadItem {
+  file: File
+  details?: UploadDetails
+}
+
+const EXTENSIONS: Record<string, string> = {'image/jpeg': 'jpg', 'image/svg+xml': 'svg'}
+
+function extensionFor(mimeType: string) {
+  return EXTENSIONS[mimeType] ?? mimeType.split('/')[1]?.split(/[+;]/)[0] ?? 'bin'
+}
+
+/**
+ * Turns what an asset source picked (Unsplash and the like) into a file to upload, keeping its source and credit.
+ * An existing asset (`assetDocumentId`) is already in the library, so it gives `undefined`
+ */
+export async function uploadItemFromSource(
+  picked: AssetFromSource,
+): Promise<UploadItem | undefined> {
+  const props = picked.assetDocumentProps
+  const details: UploadDetails = {
+    title: props?.title,
+    description: props?.description,
+    creditLine: props?.creditLine,
+    source:
+      props?.source && props.source.id && props.source.name
+        ? {id: props.source.id, name: props.source.name, url: props.source.url}
+        : undefined,
+  }
+
+  const {value} = picked
+  if (picked.kind === 'assetDocumentId') return undefined
+  if (typeof value !== 'string')
+    return value instanceof globalThis.File ? {file: value, details} : undefined
+
+  // A URL or a data: URL. Fetch it, and name it after its source when the URL doesn't give a name
+  const response = await fetch(value)
+  if (!response.ok) throw new Error(`Couldn’t download it (${response.status})`)
+  const blob = await response.blob()
+  const base =
+    props?.originalFilename ??
+    (details.source ? `${details.source.name}-${details.source.id}` : `imported-${Date.now()}`)
+  const filename = /\.[a-z0-9]+$/i.test(base) ? base : `${base}.${extensionFor(blob.type)}`
+  return {file: new File([blob], filename, {type: blob.type}), details}
 }
 
 // Delete

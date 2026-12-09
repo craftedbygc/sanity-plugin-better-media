@@ -5,7 +5,7 @@ import {useToast} from '@sanity/ui/toast'
 import {useCallback, useEffect, useState} from 'react'
 import type {SanityDocument} from 'sanity'
 
-import {addTagToAssets, assetKind, tagIdsOf, uploadFile} from '../lib/assets'
+import {addTagToAssets, assetKind, tagIdsOf, uploadFile, type UploadItem} from '../lib/assets'
 import {errorMessage} from '../lib/format'
 import {useMediaClient} from '../lib/useMediaLibrary'
 import type {AssetKind} from '../types'
@@ -39,17 +39,18 @@ export function useUploads(
     )
 
   const start = useCallback(
-    (files: File[], tagId?: string) => {
-      const accepted = kind ? files.filter((file) => assetKind(file) === kind) : files
-      if (accepted.length < files.length) {
+    (files: (File | UploadItem)[], tagId?: string) => {
+      const items = files.map((item) => (item instanceof File ? {file: item} : item))
+      const accepted = kind ? items.filter(({file}) => assetKind(file) === kind) : items
+      if (accepted.length < items.length) {
         toast.push({
           status: 'warning',
           title: `Only ${kind === 'image' ? 'images' : 'files'} can be used here`,
-          description: `${files.length - accepted.length} skipped`,
+          description: `${items.length - accepted.length} skipped`,
         })
       }
 
-      for (const file of accepted) {
+      for (const {file, details} of accepted) {
         const key = `${file.name}-${Math.random().toString(36).slice(2)}`
         setUploads((previous) => [
           ...previous,
@@ -58,7 +59,12 @@ export function useUploads(
 
         const run = async () => {
           try {
-            const document = await uploadFile(client, file, (percent) => update(key, {percent}))
+            const document = await uploadFile(
+              client,
+              file,
+              (percent) => update(key, {percent}),
+              details,
+            )
             const tagIds = tagIdsOf(document)
             if (tagId) await addTagToAssets(client, [{_id: document._id, tagIds}], tagId)
             update(key, {status: 'done', percent: 100})

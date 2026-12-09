@@ -6,9 +6,9 @@ import {SyncIcon} from '@sanity/icons/Sync'
 import {TagIcon} from '@sanity/icons/Tag'
 import {TrashIcon} from '@sanity/icons/Trash'
 import {Box, Button, Card, Flex, Label, Stack, Text, TextArea, TextInput} from '@sanity/ui'
-import {useToast} from '@sanity/ui/toast'
 import {Tooltip} from '@sanity/ui/tooltip'
-import {useState, type ReactNode} from 'react'
+import {useToast} from '@sanity/ui/toast'
+import {useEffect, useState, type ReactNode} from 'react'
 import {styled} from 'styled-components'
 
 import {
@@ -98,6 +98,8 @@ export function AssetDetail(props: {
   onCreateTag: (name: string) => Promise<MediaTag>
   /** After a delete or replace, so the browser can move on */
   onGone: (replacedBy?: string) => void
+  /** Whether the fields have unsaved edits, so the browser doesn't switch assets on them */
+  onDirtyChange?: (dirty: boolean) => void
 }) {
   const {asset, tags} = props
   const client = useMediaClient()
@@ -113,6 +115,11 @@ export function AssetDetail(props: {
     Object.entries(fields).filter(([path, text]) => text.trim() !== saved[path]),
   )
   const isDirty = Object.keys(changed).length > 0
+
+  const {onDirtyChange} = props
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+  }, [isDirty, onDirtyChange])
 
   // Categories change on screen straight away; the listener's refetch then confirms them
   const [tagIds, setTagIds] = useState(asset.tagIds)

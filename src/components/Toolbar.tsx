@@ -28,6 +28,8 @@ export function Toolbar(props: {
   accept?: string
   /** The Filter button, before Sort */
   filterMenu?: ReactNode
+  /** Buttons for other asset sources (Unsplash…), after Upload */
+  sourcesMenu?: ReactNode
   onSearch: (search: string) => void
   onSort: (sort: Sort) => void
   onLayout: (layout: Layout) => void
@@ -111,6 +113,7 @@ export function Toolbar(props: {
           text="Upload"
           onClick={() => input.current?.click()}
         />
+        {props.sourcesMenu}
         <input
           ref={input}
           type="file"

@@ -1,12 +1,6 @@
 import {Badge, Box, Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
-import {useEffect, useState} from 'react'
-import {
-  DefaultPreview,
-  useDocumentPreviewStore,
-  useSchema,
-  type PreviewValue,
-  type SchemaType,
-} from 'sanity'
+import {lazy, Suspense, useEffect, useState} from 'react'
+import {useSchema} from 'sanity'
 import {useIntentLink} from 'sanity/router'
 
 import {REFERENCING_DOCUMENTS} from '../lib/queries'
@@ -78,29 +72,14 @@ export function useUsingDocuments(assetId: string) {
   return result?.assetId === assetId ? result.documents : null
 }
 
-/** A document's title and subtitle from its schema, kept live */
-function DocumentPreview({id, schemaType}: {id: string; schemaType: SchemaType}) {
-  const previewStore = useDocumentPreviewStore()
-  const [preview, setPreview] = useState<PreviewValue | null>()
-
-  useEffect(() => {
-    const subscription = previewStore
-      .observeForPreview({_id: id, _type: schemaType.name}, schemaType)
-      .subscribe(({snapshot}) => setPreview(snapshot))
-    return () => subscription.unsubscribe()
-  }, [previewStore, id, schemaType])
-
-  const Icon = schemaType.icon
-
-  return (
-    <DefaultPreview
-      isPlaceholder={preview === undefined}
-      title={preview?.title}
-      subtitle={preview?.subtitle}
-      media={Icon && <Icon />}
-    />
-  )
-}
+// Sanity 7 moved `Preview` to its private `/lazy` entry, which must only load lazily: imported statically, the Studio
+// would download those internals before its login screen. That entry doesn't follow semver, so check this on Sanity
+// updates
+const Preview = lazy(() =>
+  import('sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy').then((module) => ({
+    default: module.Preview,
+  })),
+)
 
 function UsingRow({doc}: {doc: UsingDocument}) {
   const schema = useSchema()
@@ -128,7 +107,13 @@ function UsingRow({doc}: {doc: UsingDocument}) {
     <Card as="a" href={href} onClick={onClick} radius={2} padding={1}>
       <Flex align="center" gap={2}>
         <Box flex={1} style={{minWidth: 0}}>
-          <DocumentPreview id={doc.previewId} schemaType={schemaType} />
+          <Suspense fallback={<Spinner muted size={1} />}>
+            <Preview
+              schemaType={schemaType}
+              value={{_id: doc.previewId, _type: doc.type}}
+              layout="default"
+            />
+          </Suspense>
         </Box>
         {!doc.states.includes('published') && (
           <Badge fontSize={0} tone={doc.states.includes('draft') ? 'caution' : 'primary'}>
