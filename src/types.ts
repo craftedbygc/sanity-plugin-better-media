@@ -6,6 +6,9 @@ export const TAG_TYPE = 'media.tag'
 
 export type AssetKind = 'image' | 'file'
 
+/** `'error'` also blocks Publish @public */
+export type AltTextLevel = 'warning' | 'error'
+
 /** What the sidebar is showing */
 export type View = 'all' | 'images' | 'files' | 'missingAlt' | 'unused'
 
@@ -64,6 +67,10 @@ export interface MediaAsset {
   originalFilename?: string
   title?: string
   altText?: string
+  /** Alt text in the other languages, by language id */
+  translations?: Record<string, string>
+  /** Marked as decorative: needs no alt text */
+  decorative: boolean
   description?: string
   mimeType?: string
   extension?: string

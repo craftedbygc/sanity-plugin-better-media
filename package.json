@@ -35,11 +35,11 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "access": "public",
     "exports": {
       ".": "./dist/index.js",
       "./package.json": "./package.json"
-    }
+    },
+    "access": "public"
   },
   "scripts": {
     "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
@@ -56,10 +56,10 @@
   "devDependencies": {
     "@sanity/pkg-utils": "^13.0.18",
     "@sanity/plugin-kit": "^10.1.1",
-    "@types/react": "^19.1.10",
+    "@types/react": "^19.3.3",
     "oxfmt": "^0.73.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^7.0.0",
