@@ -1,6 +1,6 @@
 {
   "name": "@unseenco/sanity-plugin-better-media",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A cleaner media library for Sanity Studio: browse, filter, categorise, describe, replace and clean up images and files. Data compatible with sanity-plugin-media.",
   "homepage": "https://github.com/craftedbygc/sanity-plugin-better-media#readme",
   "bugs": {
