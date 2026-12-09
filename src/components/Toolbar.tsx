@@ -1,23 +1,11 @@
-import {
-  CheckmarkIcon,
-  SearchIcon,
-  SortIcon,
-  ThLargeIcon,
-  ThListIcon,
-  UploadIcon,
-} from '@sanity/icons'
-import {
-  Box,
-  Button,
-  Card,
-  Flex,
-  Inline,
-  Menu,
-  MenuButton,
-  MenuItem,
-  Text,
-  TextInput,
-} from '@sanity/ui'
+import {CheckmarkIcon} from '@sanity/icons/Checkmark'
+import {SearchIcon} from '@sanity/icons/Search'
+import {SortIcon} from '@sanity/icons/Sort'
+import {ThLargeIcon} from '@sanity/icons/ThLarge'
+import {ThListIcon} from '@sanity/icons/ThList'
+import {UploadIcon} from '@sanity/icons/Upload'
+import {Box, Button, Card, Flex, Inline, Text, TextInput} from '@sanity/ui'
+import {Menu, MenuButton, MenuItem} from '@sanity/ui/menu'
 import {useRef, type ReactNode} from 'react'
 
 import type {Layout, Sort} from '../types'
@@ -40,6 +28,8 @@ export function Toolbar(props: {
   accept?: string
   /** The Filter button, before Sort */
   filterMenu?: ReactNode
+  /** Buttons for other asset sources (Unsplash…), after Upload */
+  sourcesMenu?: ReactNode
   onSearch: (search: string) => void
   onSort: (sort: Sort) => void
   onLayout: (layout: Layout) => void
@@ -123,6 +113,7 @@ export function Toolbar(props: {
           text="Upload"
           onClick={() => input.current?.click()}
         />
+        {props.sourcesMenu}
         <input
           ref={input}
           type="file"

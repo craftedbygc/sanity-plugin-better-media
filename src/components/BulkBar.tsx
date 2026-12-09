@@ -1,5 +1,8 @@
-import {CloseIcon, TagIcon, TrashIcon} from '@sanity/icons'
-import {Box, Button, Card, Flex, Text, useToast} from '@sanity/ui'
+import {CloseIcon} from '@sanity/icons/Close'
+import {TagIcon} from '@sanity/icons/Tag'
+import {TrashIcon} from '@sanity/icons/Trash'
+import {Box, Button, Card, Flex, Text} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {useState} from 'react'
 
 import {addTagToAssets, deleteAssets, removeTagFromAssets} from '../lib/assets'

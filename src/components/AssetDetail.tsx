@@ -1,26 +1,14 @@
-import {
-  CloseIcon,
-  CopyIcon,
-  DownloadIcon,
-  LaunchIcon,
-  SyncIcon,
-  TagIcon,
-  TrashIcon,
-} from '@sanity/icons'
-import {
-  Box,
-  Button,
-  Card,
-  Flex,
-  Label,
-  Stack,
-  Text,
-  TextArea,
-  TextInput,
-  Tooltip,
-  useToast,
-} from '@sanity/ui'
-import {useState, type ReactNode} from 'react'
+import {CloseIcon} from '@sanity/icons/Close'
+import {CopyIcon} from '@sanity/icons/Copy'
+import {DownloadIcon} from '@sanity/icons/Download'
+import {LaunchIcon} from '@sanity/icons/Launch'
+import {SyncIcon} from '@sanity/icons/Sync'
+import {TagIcon} from '@sanity/icons/Tag'
+import {TrashIcon} from '@sanity/icons/Trash'
+import {Box, Button, Card, Flex, Label, Stack, Text, TextArea, TextInput} from '@sanity/ui'
+import {Tooltip} from '@sanity/ui/tooltip'
+import {useToast} from '@sanity/ui/toast'
+import {useEffect, useState, type ReactNode} from 'react'
 import {styled} from 'styled-components'
 
 import {deleteAssets, setAssetTags, updateAssetFields, type AssetFields} from '../lib/assets'
@@ -102,6 +90,8 @@ export function AssetDetail(props: {
   onCreateTag: (name: string) => Promise<MediaTag>
   /** After a delete or replace, so the browser can move on */
   onGone: (replacedBy?: string) => void
+  /** Whether the fields have unsaved edits, so the browser doesn't switch assets on them */
+  onDirtyChange?: (dirty: boolean) => void
 }) {
   const {asset, tags} = props
   const client = useMediaClient()
@@ -113,6 +103,11 @@ export function AssetDetail(props: {
 
   const saved = fieldsOf(asset)
   const isDirty = FIELD_NAMES.some((key) => fields[key].trim() !== saved[key])
+
+  const {onDirtyChange} = props
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+  }, [isDirty, onDirtyChange])
 
   // Categories change on screen straight away; the listener's refetch then confirms them
   const [tagIds, setTagIds] = useState(asset.tagIds)

@@ -1,17 +1,7 @@
-import {AddIcon, SearchIcon} from '@sanity/icons'
-import {
-  Box,
-  Button,
-  Card,
-  Checkbox,
-  Flex,
-  Popover,
-  Stack,
-  Text,
-  TextInput,
-  useClickOutsideEvent,
-  useGlobalKeyDown,
-} from '@sanity/ui'
+import {AddIcon} from '@sanity/icons/Add'
+import {SearchIcon} from '@sanity/icons/Search'
+import {Box, Button, Card, Checkbox, Flex, Stack, Text, TextInput, useClickOutsideEvent, useGlobalKeyDown} from '@sanity/ui'
+import {Popover} from '@sanity/ui/popover'
 import {useMemo, useState, type ComponentProps} from 'react'
 
 import type {MediaTag} from '../types'

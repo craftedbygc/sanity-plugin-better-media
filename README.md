@@ -17,6 +17,7 @@ It reads and writes the same data as [sanity-plugin-media](https://github.com/sa
 - **Filter** by type (JPG, PNG, PDF…), categories (several, matching any or all, or "No category"), orientation, file size and upload date. Active filters show as removable chips.
 - **Needs attention** views: images missing alt text, and assets no document uses (drafts and release versions count as uses).
 - **Upload** with the button or by dropping files anywhere on the library. With one category showing, uploads go into it.
+- **Add from other sources**: any asset source your Studio offers on image or file fields (Unsplash and the like) gets a button next to Upload. What you pick is imported into the library, keeping its source and credit line.
 - **Asset panel**: a large preview, copy URL, download, title, alt text, description, categories, file details and **Used in**, the documents that use the asset, each linking to it.
 - **Replace file** everywhere it's used: the new file takes over the title, alt text, description and categories, and every published document, draft and release version that used the old one is moved onto it in one transaction.
 - **Bulk actions**: tick assets (shift-click for a run) to add them to or remove them from categories, or delete them. Assets still in use are never deleted.
@@ -30,14 +31,14 @@ It reads and writes the same data as [sanity-plugin-media](https://github.com/sa
 npm install @unseenco/sanity-plugin-better-media
 ```
 
-Requires Sanity Studio v5 and React 19.
+Requires Sanity Studio v7, React 19.3 and Node 22.21 or later. For Sanity Studio v5, use version 1 of this plugin.
 
 ## Usage
 
 ```ts
 // sanity.config.ts
-import {defineConfig} from 'sanity'
 import {betterMedia} from '@unseenco/sanity-plugin-better-media'
+import {defineConfig} from 'sanity'
 
 export default defineConfig({
   // ...

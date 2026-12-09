@@ -1,5 +1,7 @@
-import {ImagesIcon, UploadIcon} from '@sanity/icons'
-import {Box, Button, Card, Flex, Spinner, Stack, Text, useToast} from '@sanity/ui'
+import {ImagesIcon} from '@sanity/icons/Images'
+import {UploadIcon} from '@sanity/icons/Upload'
+import {Box, Button, Card, Flex, Spinner, Stack, Text} from '@sanity/ui'
+import {useToast} from '@sanity/ui/toast'
 import {
   useCallback,
   useEffect,
@@ -10,10 +12,18 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
-import type {SanityDocument} from 'sanity'
+import type {AssetFromSource, SanityDocument} from 'sanity'
 import {styled} from 'styled-components'
 
-import {createTag, deleteAssets, deleteTag, renameTag, toMediaAsset} from '../lib/assets'
+import {
+  createTag,
+  deleteAssets,
+  deleteTag,
+  renameTag,
+  toMediaAsset,
+  uploadItemFromSource,
+  type UploadItem,
+} from '../lib/assets'
 import {errorMessage} from '../lib/format'
 import {UNUSED_ASSET_IDS, assetTypes} from '../lib/queries'
 import {useMediaClient, useMediaLibrary} from '../lib/useMediaLibrary'
@@ -32,6 +42,7 @@ import {BulkBar} from './BulkBar'
 import {ConfirmDialog} from './dialogs'
 import {ActiveFilters, FilterMenu} from './Filters'
 import {Sidebar} from './Sidebar'
+import {SourcesMenu, useImportSources, type ImportSource} from './SourcesMenu'
 import {Toolbar} from './Toolbar'
 import {UploadProgress, useUploads} from './Uploads'
 
@@ -165,6 +176,15 @@ export function MediaBrowser({mode, kind, accept, currentAssetId, onSelect}: Med
   }
 
   // The freshest copy of the open asset: from the list when it's there (the listener refetches it after edits)
+  // Whether the open panel has unsaved edits, so clicking another asset doesn't throw them away
+  const panelIsDirty = useRef(false)
+  const onPanelDirtyChange = useCallback((dirty: boolean) => {
+    panelIsDirty.current = dirty
+  }, [])
+  // Another asset source (Unsplash…) open to import from
+  const [importing, setImporting] = useState<ImportSource | null>(null)
+  const importSources = useImportSources()
+
   const openAsset = openSnapshot
     ? (assets.find((asset) => asset._id === openSnapshot._id) ?? openSnapshot)
     : null
@@ -196,9 +216,23 @@ export function MediaBrowser({mode, kind, accept, currentAssetId, onSelect}: Med
     [filters, isTool, kind, onSelect, refreshSoon, showNew],
   )
   const {uploads, start: startUploads} = useUploads(kind, onUploaded)
-  const upload = (files: File[]) => {
+  const upload = (files: (File | UploadItem)[]) => {
     if (!files.length) return
     startUploads(isTool ? files : files.slice(0, 1), activeTag?._id)
+  }
+
+  // What another source picked becomes an ordinary upload, with its source and credit kept on the asset
+  const importPicked = async (picked: AssetFromSource[]) => {
+    setImporting(null)
+    try {
+      const items = (await Promise.all(picked.map(uploadItemFromSource))).filter(
+        (item): item is UploadItem => Boolean(item),
+      )
+      if (items.length) upload(items)
+      else toast.push({status: 'info', title: 'That’s already in the library'})
+    } catch (error) {
+      toast.push({status: 'error', title: 'Couldn’t import it', description: errorMessage(error)})
+    }
   }
 
   const dragHandlers = {
@@ -248,6 +282,14 @@ export function MediaBrowser({mode, kind, accept, currentAssetId, onSelect}: Med
     // While selecting, or with a modifier, a click adds to the selection instead of opening
     if (selectedIds.size > 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
       toggle(asset, event)
+      return
+    }
+    if (panelIsDirty.current && openAsset?._id !== asset._id) {
+      toast.push({
+        status: 'warning',
+        title: 'Unsaved changes',
+        description: 'Save or reset them before opening another asset.',
+      })
       return
     }
     setOpenAsset(openAsset?._id === asset._id ? null : asset)
@@ -332,6 +374,7 @@ export function MediaBrowser({mode, kind, accept, currentAssetId, onSelect}: Med
           onSort={(sort) => changeFilters({sort})}
           onLayout={changeLayout}
           onUpload={upload}
+          sourcesMenu={isTool && <SourcesMenu sources={importSources} onPick={setImporting} />}
           filterMenu={
             <FilterMenu
               filters={filters}
@@ -493,12 +536,25 @@ export function MediaBrowser({mode, kind, accept, currentAssetId, onSelect}: Med
           tags={counts.tags}
           onClose={() => setOpenAsset(null)}
           onCreateTag={onCreateTag}
+          onDirtyChange={onPanelDirtyChange}
           onGone={() => {
             setOpenAsset(null)
             // A replace adds a new asset, which (like an upload) the query API may not include yet
             refresh()
             refreshSoon()
           }}
+        />
+      )}
+
+      {importing && (
+        <importing.source.component
+          assetSource={importing.source}
+          assetType={importing.assetType}
+          accept={importing.assetType === 'image' ? 'image/*' : ''}
+          selectionType="single"
+          selectedAssets={[]}
+          onClose={() => setImporting(null)}
+          onSelect={(picked) => void importPicked(picked)}
         />
       )}
 
